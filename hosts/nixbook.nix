@@ -73,6 +73,14 @@
   jemand771.meta.personal-system = true;
   home-manager.users.willy.imports = [
     {
+      jemand771.ssh = {
+        enable = true;
+        hostsets = {
+          cloudlab.enable = true;
+          d39s.enable = true;
+          homelab.enable = true;
+        };
+      };
       jemand771.ai.enable = true;
     }
   ];

@@ -36,6 +36,10 @@
       settings = {
         includeCoAuthoredBy = false;
         remoteControlAtStartup = false;
+        voice = {
+          enabled = true;
+          autoSubmit = true;
+        };
         permissions.allow = [
           "WebSearch"
           "WebFetch"

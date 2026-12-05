@@ -10,7 +10,7 @@
 
   networking.interfaces.enp0s31f6.ipv6.addresses = [
     {
-      address = "2a01:4f8:10a:12d3::/64";
+      address = "2a01:4f8:10a:12d3::1";
       prefixLength = 64;
     }
   ];

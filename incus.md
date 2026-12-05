@@ -29,8 +29,8 @@ incus create cdns-clef cdns-clef --target clef
 incus config device add cdns-clef eth1 nic network=dnsbr ipv4.address=192.168.53.12 ipv6.address=fdeb:3a2c:4783::12 security.ipv4_filtering=true security.ipv6_filtering=true
 incus config device add cdns-clef dns-tcp4 proxy nat=true listen=tcp:88.99.66.165:53 connect=tcp:192.168.53.12:53
 incus config device add cdns-clef dns-udp4 proxy nat=true listen=udp:88.99.66.165:53 connect=udp:192.168.53.12:53
-incus config device add cdns-clef dns-tcp6 proxy nat=true listen=tcp:[<clef ipv6>]:53 connect=tcp:[fdeb:3a2c:4783::12]:53
-incus config device add cdns-clef dns-udp6 proxy nat=true listen=udp:[<clef ipv6>]:53 connect=udp:[fdeb:3a2c:4783::12]:53
+incus config device add cdns-clef dns-tcp6 proxy nat=true listen=tcp:[2a01:4f8:10a:12d3::1]:53 connect=tcp:[fdeb:3a2c:4783::12]:53
+incus config device add cdns-clef dns-udp6 proxy nat=true listen=udp:[2a01:4f8:10a:12d3::1]:53 connect=udp:[fdeb:3a2c:4783::12]:53
 incus start cdns-clef
 ```
 

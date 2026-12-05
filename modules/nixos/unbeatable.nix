@@ -41,10 +41,6 @@ in
       {
         useNetworkd = true;
         firewall.allowedTCPPorts = [ 8443 ];
-        firewall.interfaces.dnsbr.allowedUDPPorts = [
-          67
-          547
-        ];
       }
       (
         if config.jemand771.unbeatable.isCloud then
@@ -173,8 +169,10 @@ in
           "ipv4.nat" = "false";
           "ipv6.address" = "fdeb:3a2c:4783::1/64";
           "ipv6.nat" = "false";
-          # static ipv6.address
-          "ipv6.dhcp.stateful" = "true";
+          # all-static addressing
+          "ipv4.dhcp" = "false";
+          "ipv6.dhcp" = "false";
+          "ipv6.ra" = "false";
         };
       }
     ];

@@ -31,6 +31,9 @@
           };
         })
         [
+          "cdns"
+          "cdns-clef"
+          "cdns-treble"
           "cina"
           "cinb"
         ]

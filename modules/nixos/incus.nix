@@ -215,6 +215,7 @@
         after = [
           "incus.service"
           "incus-startup.service"
+          "incus-preseed.service"
         ];
         restartIfChanged = false;
         serviceConfig = {

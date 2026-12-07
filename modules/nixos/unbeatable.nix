@@ -32,7 +32,7 @@ in
 
   config = lib.mkIf config.jemand771.unbeatable.enable {
     deployment = {
-      buildOnTarget = true;
+      buildOnTarget = !config.jemand771.unbeatable.isCloud;
       tags = [ "cloudlab" ];
     };
     # TODO is this correct?

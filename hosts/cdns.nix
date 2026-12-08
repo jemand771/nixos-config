@@ -1,4 +1,9 @@
-{ pkgs, lib, config, ... }:
+{
+  pkgs,
+  lib,
+  config,
+  ...
+}:
 {
   imports = [ ../modules/nixos/_incus-guest.nix ];
   networking.hostName = "cdns";

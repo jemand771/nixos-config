@@ -109,6 +109,14 @@ in
               # don't track replies to untracked incoming connections on their way out
               ip saddr ${cfg.vip} tcp sport ${ports} notrack
             }
+            # nft add element inet ingress drain { 192.168.58.XX }
+            set drain {
+              type ipv4_addr
+            }
+            chain input {
+              type filter hook input priority filter;
+              ip daddr @drain tcp dport ${ports} reject with tcp reset
+            }
             chain balance {
               type filter hook prerouting priority mangle;
               # mark connections from the internet (but not peer's forwarded ones) to prevent forwarding loops
@@ -267,5 +275,65 @@ in
       echo 1 > ${config.services.keepalived.vrrpTrackFiles."vip-drain".file}
       sleep 2
     '';
+
+    systemd.services.ingress-drain =
+      let
+        nc = lib.getExe pkgs.netcat;
+        nft = lib.getExe pkgs.nftables;
+        ss = lib.getExe' pkgs.iproute2 "ss";
+        busctl = lib.getExe' config.systemd.package "busctl";
+        systemd-inhibit = lib.getExe' config.systemd.package "systemd-inhibit";
+      in
+      {
+        wantedBy = [ "multi-user.target" ];
+        restartIfChanged = false;
+        after = [
+          "nftables.service"
+          "keepalived.service"
+        ];
+        serviceConfig = {
+          ExecStart = "${systemd-inhibit} --what=shutdown --mode=delay --who=ingress --why='draining ipvs connections' ${pkgs.writeShellScript "ingress-drain" ''
+            ${busctl} wait org.freedesktop.login1 /org/freedesktop/login1 org.freedesktop.login1.Manager PrepareForShutdown | grep -q true || exit 1
+
+            peer_ready() {
+              ${nc} -z -w 1 ${cfg.peer} 22 2>/dev/null
+            }
+
+            acquire() {
+              while true; do
+                echo "waiting for peer to be ready"
+                until peer_ready; do sleep 1; done
+                # we have mutexes at home
+                ${nft} add element inet ingress drain "{ ${cfg.ip} }"
+                peer_ready && break
+                echo "peer started draining, backing off"
+                ${nft} delete element inet ingress drain "{ ${cfg.ip} }"
+                ${lib.optionalString (!cfg.primary) "echo sleeping for 5s; sleep 5"}
+              done
+            }
+
+            acquire
+            while true; do
+              # nft reload may clear the drain set, keep trying
+              if ! ${nft} get element inet ingress drain "{ ${cfg.ip} }" &>/dev/null; then
+                acquire
+              fi
+              total=0
+              counts=()
+              for port in ${lib.concatMapStringsSep " " toString cfg.ports}; do
+                n=$(${ss} -Htn state established "src ${cfg.vip} and sport = :$port" | wc -l)
+                counts+=("$port=$n")
+                total=$((total + n))
+              done
+              echo "draining; open connections: ''${counts[*]}"
+              [ "$total" -eq 0 ] && break
+              sleep 5
+            done
+            echo "bye bye"
+          ''}";
+          Restart = "on-failure";
+        };
+      };
+    services.logind.settings.Login.InhibitDelayMaxSec = "infinity";
   };
 }

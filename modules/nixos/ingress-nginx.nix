@@ -18,6 +18,10 @@
       recommendedBrotliSettings = true;
       enableReload = true;
       virtualHosts = {
+        "_" = {
+          default = true;
+          locations."/".return = 444;
+        };
         localhost.locations."/" = {
           return = "200 '<html><body>Hello world!</body></html>'";
           extraConfig = "default_type text/html;";

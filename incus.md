@@ -17,15 +17,22 @@ incus start cinb
 ### dns
 
 ```
-incus create cdns-treble cdns-treble --target treble
+incus create cdns cdns -d eth0,ipv4.address=10.6.53.1
+incus start cdns
+```
+
+```
+incus create cdns-treble cdns-treble --target treble -d eth0,ipv4.address=10.6.53.11
 incus config device add cdns-treble eth1 nic network=dnsbr ipv4.address=192.168.53.11 ipv6.address=fdeb:3a2c:4783::11 security.ipv4_filtering=true security.ipv6_filtering=true
 incus config device add cdns-treble dns-tcp4 proxy nat=true listen=tcp:88.99.147.182:53 connect=tcp:192.168.53.11:53
 incus config device add cdns-treble dns-udp4 proxy nat=true listen=udp:88.99.147.182:53 connect=udp:192.168.53.11:53
 incus config device add cdns-treble dns-tcp6 proxy nat=true listen=tcp:[2a01:4f8:10a:2bcd::1]:53 connect=tcp:[fdeb:3a2c:4783::11]:53
 incus config device add cdns-treble dns-udp6 proxy nat=true listen=udp:[2a01:4f8:10a:2bcd::1]:53 connect=udp:[fdeb:3a2c:4783::11]:53
 incus start cdns-treble
+```
 
-incus create cdns-clef cdns-clef --target clef
+```
+incus create cdns-clef cdns-clef --target clef -d eth0,ipv4.address=10.6.53.12
 incus config device add cdns-clef eth1 nic network=dnsbr ipv4.address=192.168.53.12 ipv6.address=fdeb:3a2c:4783::12 security.ipv4_filtering=true security.ipv6_filtering=true
 incus config device add cdns-clef dns-tcp4 proxy nat=true listen=tcp:88.99.66.165:53 connect=tcp:192.168.53.12:53
 incus config device add cdns-clef dns-udp4 proxy nat=true listen=udp:88.99.66.165:53 connect=udp:192.168.53.12:53

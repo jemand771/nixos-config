@@ -7,8 +7,9 @@
 
   jemand771.knot-replica = {
     enable = true;
-    address = "192.168.53.11";
-    address6 = "fdeb:3a2c:4783::11";
+    internalAddress = "10.6.53.11";
+    dnsAddress = "192.168.53.11";
+    dnsAddress6 = "fdeb:3a2c:4783::11";
   };
 
   system.stateVersion = "26.05";

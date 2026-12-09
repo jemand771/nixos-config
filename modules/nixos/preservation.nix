@@ -88,6 +88,7 @@
           (file: {
             inherit file;
             how = "symlink";
+            inInitrd = true;
             configureParent = true;
           })
           [

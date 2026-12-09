@@ -50,5 +50,12 @@
         credentialFiles.DNSUPDATE_TSIG_SECRET_FILE = config.age.secrets.acme-tsig-ingress.path;
       };
     };
+    preservation.preserveAt."/persist".directories = [
+      {
+        directory = "/var/lib/acme";
+        user = "acme";
+        group = "acme";
+      }
+    ];
   };
 }

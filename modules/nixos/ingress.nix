@@ -75,8 +75,6 @@ in
     jemand771.ingress.ports = [ 22 ];
 
     networking = {
-      useNetworkd = true;
-      useDHCP = false;
       nftables.enable = true;
       firewall = {
         trustedInterfaces = [ cfg.internalInterface ];
@@ -149,13 +147,6 @@ in
         # vip is a real ip locally for incoming forwarded connections even when the other node is the primary
         # (don't advertise (see above), since that would cause conflicts)
         address = [ "${cfg.vip}/32" ];
-      };
-      "10-internal" = {
-        matchConfig.Name = cfg.internalInterface;
-        networkConfig.DHCP = "yes";
-        # networkd by default ignores the (correct) mtu ovn hands out
-        dhcpV4Config.UseMTU = true;
-        linkConfig.RequiredForOnline = "routable";
       };
       "10-uplink" = {
         matchConfig.Name = cfg.uplinkInterface;

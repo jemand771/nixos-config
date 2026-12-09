@@ -70,6 +70,9 @@
     '';
   preservation.preserveAt."/persist".directories = [ "/var/lib/knot" ];
 
+  services.resolved.settings.Resolve.DNSStubListener = false;
+  environment.etc."resolv.conf".source = lib.mkForce "/run/systemd/resolve/resolv.conf";
+
   networking.firewall.allowedTCPPorts = [ 53 ];
   networking.firewall.allowedUDPPorts = [ 53 ];
 

@@ -5,11 +5,6 @@ in
 {
   options.jemand771.knot-replica = {
     enable = lib.mkEnableOption "knot replica pulling from authorative knot";
-    internalInterface = lib.mkOption {
-      type = lib.types.str;
-      description = "guest network nic";
-      default = "enp5s0";
-    };
     internalAddress = lib.mkOption {
       type = lib.types.str;
       description = "own ipv4 on guest network nic, has to match incus device";
@@ -33,19 +28,7 @@ in
   };
 
   config = lib.mkIf cfg.enable {
-    networking = {
-      useNetworkd = true;
-      useDHCP = false;
-    };
-
     systemd.network.networks = {
-      "10-internal" = {
-        matchConfig.Name = cfg.internalInterface;
-        networkConfig.DHCP = "yes";
-        # networkd by default ignores the (correct) mtu ovn hands out
-        dhcpV4Config.UseMTU = true;
-        linkConfig.RequiredForOnline = "routable";
-      };
       "10-dns" = {
         matchConfig.Name = cfg.dnsInterface;
         address = [

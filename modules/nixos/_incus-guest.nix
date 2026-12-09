@@ -13,6 +13,18 @@ in
   # lxc-instance-common.nix
   system.installer.channel.enable = false;
 
+  networking = {
+    useNetworkd = true;
+    useDHCP = false;
+  };
+  systemd.network.networks."10-internal" = {
+    matchConfig.Name = "enp5s0";
+    networkConfig.DHCP = "yes";
+    # networkd by default ignores the (correct) mtu ovn hands out
+    dhcpV4Config.UseMTU = true;
+    linkConfig.RequiredForOnline = "routable";
+  };
+
   jemand771.btrfs-root = {
     enable = true;
     disk = lib.mkDefault "/dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_incus_root";

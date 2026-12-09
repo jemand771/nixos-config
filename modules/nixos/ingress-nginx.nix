@@ -39,8 +39,6 @@
       acceptTerms = true;
       defaults = {
         email = "willy@jemand771.net";
-        # TODO remove
-        server = "https://acme-staging-v02.api.letsencrypt.org/directory";
         dnsProvider = "dnsupdate";
         environmentFile = pkgs.writeText "acme-dnsupdate.env" ''
           DNSUPDATE_NAMESERVER=cdns.incus

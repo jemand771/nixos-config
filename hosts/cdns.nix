@@ -20,6 +20,18 @@
         ];
         automatic-acl = true;
       };
+      acl.acme-ingress = {
+        key = "acme-ingress";
+        action = "update";
+        update-type = "TXT";
+        update-owner = "name";
+        update-owner-match = "pattern";
+        update-owner-name = [
+          "_acme-challenge"
+          "_acme-challenge.*"
+          "_acme-challenge.*.*"
+        ];
+      };
       remote = {
         cdns-treble.address = "10.6.53.11";
         cdns-clef.address = "10.6.53.12";
@@ -32,6 +44,7 @@
           ) config.jemand771.dns-shared.zones;
         };
         notify = builtins.attrNames config.services.knot.settings.remote;
+        acl = [ "acme-ingress" ];
         zonefile-load = "difference-no-serial";
         journal-content = "all";
         zonefile-sync = -1;
@@ -41,7 +54,20 @@
         file = "${domain}.zone";
       }) config.jemand771.dns-shared.zones;
     };
+    keyFiles = [ "/run/knot/tsig.conf" ];
   };
+  systemd.services.knot.serviceConfig.ExecStartPre =
+    "+"
+    + pkgs.writeShellScript "knot-tsig-keys" ''
+      umask 077
+      cat > /run/knot/tsig.conf <<EOF
+      key:
+        - id: acme-ingress
+          algorithm: hmac-sha256
+          secret: "$(< ${config.age.secrets.acme-tsig-ingress.path})"
+      EOF
+      chown knot:knot /run/knot/tsig.conf
+    '';
   preservation.preserveAt."/persist".directories = [ "/var/lib/knot" ];
 
   networking.firewall.allowedTCPPorts = [ 53 ];

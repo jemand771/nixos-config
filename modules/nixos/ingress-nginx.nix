@@ -1,6 +1,7 @@
 {
   config,
   lib,
+  pkgs,
   ...
 }:
 {
@@ -22,10 +23,31 @@
           default = true;
           locations."/".return = 444;
         };
-        localhost.locations."/" = {
-          return = "200 '<html><body>Hello world!</body></html>'";
-          extraConfig = "default_type text/html;";
+        "ingresstest.771.blue" = {
+          enableACME = true;
+          # use security.acme.defaults
+          acmeRoot = null;
+          forceSSL = true;
+          locations."/" = {
+            return = "200 '<html><body>Hello world!</body></html>'";
+            extraConfig = "default_type text/html;";
+          };
         };
+      };
+    };
+    security.acme = {
+      acceptTerms = true;
+      defaults = {
+        email = "willy@jemand771.net";
+        # TODO remove
+        server = "https://acme-staging-v02.api.letsencrypt.org/directory";
+        dnsProvider = "dnsupdate";
+        environmentFile = pkgs.writeText "acme-dnsupdate.env" ''
+          DNSUPDATE_NAMESERVER=cdns.incus
+          DNSUPDATE_TSIG_KEY=acme-ingress
+          DNSUPDATE_TSIG_ALGORITHM=hmac-sha256
+        '';
+        credentialFiles.DNSUPDATE_TSIG_SECRET_FILE = config.age.secrets.acme-tsig-ingress.path;
       };
     };
   };

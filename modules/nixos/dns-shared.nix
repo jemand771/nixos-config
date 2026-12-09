@@ -8,7 +8,7 @@
   };
   # TODO better interface
   # TODO dnssec
-  # TODO acme
+  # TODO auto acme zones?
   # TODO dedup between primary/secondary config
   config.jemand771.dns-shared.zones = {
     "771.blue" = ''
@@ -16,6 +16,7 @@
       @ A 127.0.0.1
       @ NS treble.jemand771.net.
       @ NS clef.jemand771.net.
+      ingresstest A 46.225.196.58
     '';
   };
 }

@@ -14,8 +14,8 @@
     "771.blue" = ''
       @ SOA treble.jemand771.net. noc.jemand771.net. 0 86400 7200 3600000 172800
       @ A 127.0.0.1
-      @ NS treble.jemand771.net
-      @ NS clef.jemand771.net
+      @ NS treble.jemand771.net.
+      @ NS clef.jemand771.net.
     '';
   };
 }

@@ -146,18 +146,40 @@
           ];
         in
         colmena.lib.makeHive (
-          {
-            meta = {
-              nixpkgs = pkgs;
-              specialArgs = inputs;
+          let
+            hiveNodes = {
+              meta = {
+                nixpkgs = pkgs;
+                specialArgs = inputs;
+              };
+            }
+            // self.lib.mapDir ./hosts (n: {
+              imports =
+                defaultModules
+                ++ [ ./hosts/${n} ]
+                ++ pkgs.lib.optional (builtins.pathExists ./hardware/${n}) ./hardware/${n};
+            });
+          in
+          hiveNodes
+          // {
+            cnb004-nounfree = hiveNodes.cnb004 // {
+              imports = hiveNodes.cnb004.imports ++ [
+                {
+                  nixpkgs.overlays = pkgs.lib.mkAfter [
+                    (final: _: {
+                      bomgar-acc =
+                        final.writeShellScriptBin "bomgar-acc" ''
+                          echo "this program does nothing on the -nounfree build variant"
+                        ''
+                        // {
+                          installer = final.emptyFile;
+                        };
+                    })
+                  ];
+                }
+              ];
             };
           }
-          // self.lib.mapDir ./hosts (n: {
-            imports =
-              defaultModules
-              ++ [ ./hosts/${n} ]
-              ++ pkgs.lib.optional (builtins.pathExists ./hardware/${n}) ./hardware/${n};
-          })
         );
     }
     // flake-utils.lib.eachDefaultSystem (

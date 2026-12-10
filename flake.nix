@@ -158,6 +158,7 @@
                 defaultModules
                 ++ [ ./hosts/${n} ]
                 ++ pkgs.lib.optional (builtins.pathExists ./hardware/${n}) ./hardware/${n};
+              deployment.tags = pkgs.lib.optional (n != "cnb004.nix") "ci";
             });
           in
           hiveNodes
@@ -178,6 +179,7 @@
                   ];
                 }
               ];
+              deployment.tags = [ "ci" ];
             };
           }
         );

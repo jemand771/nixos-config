@@ -74,6 +74,12 @@ in
     jemand771.openssh.enable = true;
     jemand771.ingress.ports = [ 22 ];
 
+    # prevent log spam (and false bans) while using ssh as a healthcheck
+    services.openssh.startWhenNeeded = false;
+    services.openssh.settings.PerSourcePenaltyExemptList = "${cfg.ip},${cfg.peer}";
+    systemd.services.sshd.serviceConfig.LogFilterPatterns =
+      "~^Connection closed by (${lib.escapeRegex cfg.ip}|${lib.escapeRegex cfg.peer}) port [0-9]+ \\[preauth\\]$";
+
     networking = {
       nftables.enable = true;
       firewall = {

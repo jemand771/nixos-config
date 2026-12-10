@@ -18,6 +18,14 @@
       recommendedGzipSettings = true;
       recommendedBrotliSettings = true;
       enableReload = true;
+      appendHttpConfig = ''
+        limit_req_zone $binary_remote_addr zone=perip:10m rate=20r/s;
+        limit_req zone=perip burst=100 nodelay;
+        limit_req_status 429;
+        limit_conn_zone $binary_remote_addr zone=perconn:10m;
+        limit_conn perconn 100;
+        limit_conn_status 429;
+      '';
       virtualHosts = {
         "_" = {
           default = true;
@@ -35,6 +43,7 @@
         };
       };
     };
+    services.fail2ban.jails.nginx-limit-req.enabled = true;
     security.acme = {
       acceptTerms = true;
       defaults = {

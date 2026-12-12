@@ -83,6 +83,9 @@
       # pom.xml makes a bunch of jars appear in pkgs/by-name/an/anyk
       "**/repos/nixpkgs/**"
     ];
+    # more nixpkgs auto-imports
+    # TODO make use of vscode profiles?
+    "gradle.autoDetect" = "off";
     "vscode-pets.petSize" = "medium";
     "vscode-pets.throwBallWithMouse" = true;
     "vscode-pets.theme" = "winter";

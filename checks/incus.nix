@@ -24,7 +24,11 @@ let
         memberConfig."scheduler.instance" = "manual";
         projects = {
           default = { };
-          example = { };
+          example.defaultNicConfig.name = "eth1337";
+        };
+        networkAcls = with self.lib.incusNetworkAcls; {
+          ssh.ingress = enabled (allow (ssh (from "group")));
+          group = { };
         };
       };
       virtualisation.incus.preseed = {
@@ -95,6 +99,9 @@ pkgs.testers.runNixOSTest {
         node1.succeed("incus storage show default")
         node1.succeed("incus profile show default --project example | grep 'network: default'")
         node1.succeed("test \"$(incus project get example restricted.networks.access)\" = default")
+        node1.succeed("incus profile device get default eth0 name --project example | grep -x eth1337")
+        node1.succeed("incus network acl show ssh | grep 'source: group'")
+        node1.succeed("incus network acl show group")
         for node in "node1", "node2":
             node1.succeed(f"test \"$(incus cluster get {node} scheduler.instance)\" = manual")
   '';

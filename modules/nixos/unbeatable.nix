@@ -149,11 +149,13 @@ in
         };
       }
       {
-        # TODO this is all jumbled together - create and manage network ACLs
         name = "default";
         type = "ovn";
         config = {
           "network" = "cloudlab-ext";
+          "security.acls" = "default";
+          "security.acls.default.ingress.action" = "reject";
+          "security.acls.default.egress.action" = "allow";
           "ipv4.address" = "10.6.0.1/16";
           "ipv4.nat" = "true";
           "ipv6.address" = "2a01:4f8:fff0:18a::1/64";
@@ -184,20 +186,59 @@ in
         memberConfig = lib.optionalAttrs config.jemand771.unbeatable.isCloud {
           "scheduler.instance" = "manual";
         };
-        projects = {
-          default = {
-            "limits.containers" = "0";
-            "limits.instances" = "0";
-            "restricted.networks.uplinks" = "cloudlab-ext";
-          };
-          infra = { };
-          ingress = {
-            "restricted.networks.access" = "default,public";
-          };
-          dns = {
-            "restricted.networks.access" = "default,dnsbr";
-            "restricted.devices.proxy" = "allow";
-          };
+        projects =
+          lib.mapAttrs
+            (
+              _: project:
+              project
+              // {
+                defaultNicConfig = {
+                  "security.mac_filtering" = "true";
+                  "security.ipv4_filtering" = "true";
+                  "security.ipv6_filtering" = "true";
+                }
+                // project.defaultNicConfig or { };
+              }
+            )
+            {
+              default.config = {
+                "limits.containers" = "0";
+                "limits.instances" = "0";
+                "restricted.networks.uplinks" = "cloudlab-ext";
+              };
+              infra = { };
+              ingress = {
+                config."restricted.networks.access" = "default,public";
+                defaultNicConfig."security.acls" = "ingress";
+              };
+              dns = {
+                config = {
+                  "restricted.networks.access" = "default,dnsbr";
+                  "restricted.devices.proxy" = "allow";
+                };
+                defaultNicConfig."security.acls" = "dns-secondary";
+              };
+            };
+        # self is evil
+        networkAcls = with import ../../lib/incusNetworkAcls.nix { inherit lib; }; {
+          default.ingress = enabled (allow [
+            (ping { })
+            (ssh (from "ingress"))
+          ]);
+          # no rules but referencable as `source = "ingress";`
+          ingress = { };
+          dns-primary.ingress = enabled (
+            allow (tcpudp {
+              source = "dns-secondary,ingress";
+              destination_port = "53";
+            })
+          );
+          dns-secondary.ingress = enabled (
+            allow (tcpudp {
+              source = "dns-primary";
+              destination_port = "53";
+            })
+          );
         };
       };
       linstor = {

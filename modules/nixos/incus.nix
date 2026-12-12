@@ -29,13 +29,66 @@
     };
   };
   options.jemand771.incus.projects = lib.mkOption {
-    type = lib.types.attrsOf lib.types.attrs;
-    description = "extra project configuratoin";
+    type = lib.types.attrsOf (
+      lib.types.submodule {
+        options.config = lib.mkOption {
+          type = lib.types.attrsOf lib.types.str;
+          description = "extra project configuratoin";
+          default = { };
+        };
+        options.defaultNicConfig = lib.mkOption {
+          type = lib.types.attrsOf lib.types.str;
+          description = "extra config for eth0";
+          default = { };
+        };
+      }
+    );
+    description = "incus projects";
     default = { };
     example = {
       myproject = {
-        "limits.containers" = "1";
-        "limits.instances" = "5";
+        config = {
+          "limits.containers" = "1";
+          "limits.instances" = "5";
+        };
+        defaultNicConfig."security.acls" = "myacl";
+      };
+    };
+  };
+  options.jemand771.incus.networkAcls = lib.mkOption {
+    type = lib.types.attrsOf (
+      lib.types.submodule {
+        options.description = lib.mkOption {
+          type = lib.types.str;
+          default = "";
+        };
+        options.config = lib.mkOption {
+          type = lib.types.attrsOf lib.types.str;
+          default = { };
+        };
+        options.ingress = lib.mkOption {
+          type = lib.types.listOf (lib.types.attrsOf lib.types.str);
+          default = [ ];
+        };
+        options.egress = lib.mkOption {
+          type = lib.types.listOf (lib.types.attrsOf lib.types.str);
+          default = [ ];
+        };
+      }
+    );
+    description = "incus network ACLs";
+    default = { };
+    example = {
+      web = {
+        ingress = [
+          {
+            action = "allow";
+            state = "enabled";
+            protocol = "tcp";
+            destination_port = "80,443";
+          }
+        ];
+        egress = [ ];
       };
     };
   };
@@ -59,11 +112,11 @@
             "restricted" = "true";
             "restricted.networks.access" = lib.optionalString (name != "default") "default";
           }
-          // value;
+          // value.config;
         }) (lib.attrsToList config.jemand771.incus.projects);
-        profiles = builtins.map (project: {
+        profiles = builtins.map ({ name, value }: {
           name = "default";
-          inherit project;
+          project = name;
           config = {
             "migration.stateful" = "true";
           };
@@ -77,9 +130,10 @@
               type = "nic";
               network = "default";
               name = "eth0";
-            };
+            }
+            // value.defaultNicConfig;
           };
-        }) (lib.attrNames config.jemand771.incus.projects);
+        }) (lib.attrsToList config.jemand771.incus.projects);
       };
     };
 
@@ -152,6 +206,38 @@
           lib.mapAttrsToList (
             name: cert: "${incus} config trust add-certificate --name ${name} ${cert} || true"
           ) config.jemand771.incus.trustedCertificates
+        );
+    };
+
+    systemd.services.incus-network-acls = lib.mkIf (config.jemand771.incus.networkAcls != { }) {
+      description = "Incus network ACLs";
+      enableStrictShellChecks = true;
+      wantedBy = [ "incus.service" ];
+      after = [ "incus.service" ];
+      bindsTo = [ "incus.service" ];
+      partOf = [ "incus.service" ];
+      before = [ "incus-preseed.service" ];
+      requiredBy = [ "incus-preseed.service" ];
+      serviceConfig = {
+        Type = "oneshot";
+        RemainAfterExit = true;
+      };
+      script =
+        let
+          incus = lib.getExe' config.virtualisation.incus.clientPackage "incus";
+          yaml = pkgs.formats.yaml { };
+        in
+        # resolve circular dependencies by creating empty ACLs at first
+        # does not exist? -> create; could not create? -> created by other member's preseed?
+        lib.concatMapStrings (name: ''
+          ${incus} network acl show ${name} >/dev/null \
+            || ${incus} network acl create ${name} \
+            || ${incus} network acl show ${name} >/dev/null
+        '') (lib.attrNames config.jemand771.incus.networkAcls)
+        + lib.concatStrings (
+          lib.mapAttrsToList (name: acl: ''
+            ${incus} network acl edit ${name} < ${yaml.generate "incus-network-acl-${name}.yaml" acl}
+          '') config.jemand771.incus.networkAcls
         );
     };
 

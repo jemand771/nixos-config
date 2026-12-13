@@ -41,6 +41,20 @@ in
       {
         useNetworkd = true;
         firewall.allowedTCPPorts = [ 8443 ];
+        # OVN ACLs always allow RA, which is a problem in our cheapskate single-/64 network for everything
+        nftables.tables.ra-guard = {
+          family = "netdev";
+          content = ''
+            chain guests {
+              type filter hook ingress devices = { "tap*", "veth*" } priority -500; policy accept;
+              icmpv6 type nd-router-advert counter drop
+            }
+          '';
+        };
+        # TODO remove with next lkl update
+        nftables.preCheckRuleset = ''
+          sed -i 's/devices = { "tap\*", "veth\*" }/device "lo"/' ruleset.conf
+        '';
       }
       (
         if config.jemand771.unbeatable.isCloud then

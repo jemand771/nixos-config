@@ -34,6 +34,7 @@
           inherit (default) version;
         };
       settings = {
+        model = "opus";
         includeCoAuthoredBy = false;
         remoteControlAtStartup = false;
         voice = {

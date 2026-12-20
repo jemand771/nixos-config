@@ -53,7 +53,7 @@
     solaar
     # TODO broken
     # streamdeck-ui
-    nvtopPackages.nvidia
+    nvtop
     nfs-utils
     wineWow64Packages.full
     winetricks

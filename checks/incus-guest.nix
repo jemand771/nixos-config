@@ -35,6 +35,7 @@ pkgs.testers.runNixOSTest {
       };
       system.switch.enable = true;
       virtualisation.incus.agent.enable = false;
+      users.users.root.initialHashedPassword = lib.mkForce null;
     };
   testScript =
     { nodes, ... }:

@@ -11,7 +11,8 @@
     environment.systemPackages = with pkgs; [
       kdePackages.kcalc
       libreoffice-qt
-      pinta
+      kdePackages.kolourpaint
+      krita
       spotify
       spotify-tray
       teams-for-linux

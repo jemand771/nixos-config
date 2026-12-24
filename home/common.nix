@@ -143,8 +143,6 @@
     charliermarsh.ruff
     ms-python.black-formatter
     ms-python.mypy-type-checker
-    pkgs.vscode-extensions.github.copilot
-    pkgs.vscode-extensions.github.copilot-chat
     buenon.scratchpads
     # tonybaloney.vscode-pets
     (self.packages.${pkgs.stdenv.hostPlatform.system}.vscode-pets)

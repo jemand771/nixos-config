@@ -36,6 +36,7 @@
           "cdns-treble"
           "cina"
           "cinb"
+          "cvpn"
         ]
     )
     // builtins.listToAttrs (

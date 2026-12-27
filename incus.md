@@ -41,6 +41,13 @@ incus config device add cdns-clef dns-udp6 proxy nat=true listen=udp:[2a01:4f8:1
 incus start cdns-clef
 ```
 
+### vpn
+
+```
+incus create cvpn
+incus start cvpn
+```
+
 ## ip change
 
 ```

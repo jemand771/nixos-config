@@ -111,7 +111,10 @@
   virtualisation.waydroid.enable = true;
   services.openssh.enable = true;
 
-  zramSwap.enable = true;
+  zramSwap = {
+    enable = true;
+    memoryPercent = 200;
+  };
 
   hardware.bluetooth = {
     enable = true;

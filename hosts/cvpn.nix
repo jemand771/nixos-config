@@ -2,6 +2,9 @@
   config,
   ...
 }:
+let
+  mtu = 1342 - 60;
+in
 {
   imports = [ ../modules/nixos/_incus-guest.nix ];
   networking.hostName = "cvpn";
@@ -16,11 +19,20 @@
       iifname "wg0" oifname "enp5s0" accept
     '';
   };
+  networking.nftables.tables.mss-clamp = {
+    family = "inet";
+    content = ''
+      chain forward {
+        type filter hook forward priority mangle;
+        tcp flags syn tcp option maxseg size set ${toString (mtu - 40)}
+      }
+    '';
+  };
   systemd.network.config.networkConfig.IPv4Forwarding = true;
 
   systemd.network.networks."50-wg0" = {
     matchConfig.Name = "wg0";
-    linkConfig.MTUBytes = "1282";
+    linkConfig.MTUBytes = toString mtu;
   };
   systemd.network.netdevs."50-wg0" = {
     netdevConfig = {

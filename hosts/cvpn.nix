@@ -3,7 +3,7 @@
   ...
 }:
 let
-  mtu = 1342 - 60;
+  mtu = (1342 - 60) / 16 * 16;
 in
 {
   imports = [ ../modules/nixos/_incus-guest.nix ];

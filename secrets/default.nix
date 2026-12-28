@@ -5,6 +5,7 @@ let
   cdns = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFsVvDh+FVa0Sp1vA7SRA14j+NshMs/sqmnJ6W15mXi2";
   cina = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMoeTuadW1+Y8ULAD6DiP5HOKjj6YbxCntuv6Yhc1I9F";
   cinb = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKinQVMx3tb+i4NlR3Vhoxqt8yLqWLFjIQeW0VgxH16T";
+  cvpn = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKNOPaCl88YWEAfi4vCOi87VMh4Iri4U6GQve6DpJBBU";
 in
 {
   hosts = {
@@ -13,6 +14,7 @@ in
       cina
       cinb
       cnb004
+      cvpn
       nixbook
       nixbox
       ;
@@ -69,5 +71,13 @@ in
       cina
       cinb
     ];
+    cvpn-wireguard-key = {
+      hosts = [ cvpn ];
+      owner = "systemd-network";
+    };
+    nixbox-wireguard-key = {
+      hosts = [ nixbox ];
+      owner = "systemd-network";
+    };
   };
 }

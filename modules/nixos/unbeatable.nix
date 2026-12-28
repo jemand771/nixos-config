@@ -237,10 +237,14 @@ in
         networkAcls = with import ../../lib/incusNetworkAcls.nix { inherit lib; }; {
           default.ingress = enabled (allow [
             (ping { })
-            (ssh (from "ingress"))
+            (ssh (from "ingress,10.251.6.0/24"))
           ]);
           # no rules but referencable as `source = "ingress";`
           ingress = { };
+          vpn.ingress = enabled (allow {
+            protocol = "udp";
+            destination_port = "51820";
+          });
           dns-primary.ingress = enabled (
             allow (tcpudp {
               source = "dns-secondary,ingress";

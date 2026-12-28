@@ -5,7 +5,6 @@
 {
   microvm,
   pkgs,
-  config,
   ...
 }:
 
@@ -173,36 +172,6 @@
     "video=DP-2:panel_orientation=upside_down"
   ];
   jemand771.nvidiagpu.enable = true;
-
-  systemd.network.networks."50-wg0" = {
-    matchConfig.Name = "wg0";
-    address = [
-      # TODO v6?
-      "10.251.6.2/32"
-    ];
-    linkConfig.MTUBytes = "1282";
-  };
-  systemd.network.netdevs."50-wg0" = {
-    netdevConfig = {
-      Kind = "wireguard";
-      Name = "wg0";
-    };
-    wireguardConfig = {
-      PrivateKeyFile = config.age.secrets.nixbox-wireguard-key.path;
-      RouteTable = "main";
-    };
-    wireguardPeers = [
-      {
-        PublicKey = "Q0nyJDSCKVtrYKK/HA/QHqSAwaJLuJGItjgKH//DdDY=";
-        AllowedIPs = [
-          "10.251.6.0/24"
-          "10.6.0.0/16"
-        ];
-        Endpoint = "46.225.196.59:51820";
-        PersistentKeepalive = 15;
-      }
-    ];
-  };
 
   system.stateVersion = "23.11";
 }

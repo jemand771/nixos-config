@@ -237,7 +237,7 @@ in
         networkAcls = with import ../../lib/incusNetworkAcls.nix { inherit lib; }; {
           default.ingress = enabled (allow [
             (ping { })
-            (ssh (from "ingress,10.251.6.0/24"))
+            (ssh (from "ingress,10.7.7.1/32"))
           ]);
           # no rules but referencable as `source = "ingress";`
           ingress = { };

@@ -20,10 +20,6 @@
 
   systemd.network.networks."50-wg0" = {
     matchConfig.Name = "wg0";
-    address = [
-      # TODO v6?
-      "10.251.6.1/32"
-    ];
     linkConfig.MTUBytes = "1282";
   };
   systemd.network.netdevs."50-wg0" = {
@@ -38,11 +34,13 @@
     };
     wireguardPeers = [
       {
-        PublicKey = "BGGbZst+7/o1Px5dNy2gg9vunavpiyhN11j32r/99zY=";
-        AllowedIPs = [ "10.251.6.2/32" ];
+        PublicKey = "9bc0XU1fMAHEfJjLZ78HO/eoeLui5axqByVpXIycDlU=";
+        AllowedIPs = [
+          "192.168.0.0/24"
+          "10.7.0.0/16"
+        ];
       }
     ];
-
   };
 
   system.stateVersion = "26.05";

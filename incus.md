@@ -44,7 +44,7 @@ incus start cdns-clef
 ### vpn
 
 ```
-incus create cvpn cvpn -d eth0,ipv4.address=10.6.251.1 -d eth0,ipv4.routes=10.251.6.0/24 -d eth0,security.acls=vpn
+incus create cvpn cvpn -d eth0,ipv4.address=10.6.251.1 -d eth0,ipv4.routes=192.168.0.0/24,10.7.0.0/16 -d eth0,security.acls=vpn
 incus network forward create default 46.225.196.59
 incus network forward port add default 46.225.196.59 udp 51820 10.6.251.1
 incus start cvpn

@@ -75,6 +75,8 @@
       * keep changes minimal and focused, don't refactor unless it's required for your task or you're asked to
       * clean up after yourself, e.g. remove temporary files and remove code you just made redundant
       * do not commit, push, open pull requests, or trigger any other kind of interaction with other humans unless explicitly asked to
+      * you do not have to represent the full development workflow in most cases, i.e. no need to create branches yourself
+      * do not stage/unstage changes unless asked to or it's absolutely required, staging is often used for self-review before commit
 
       # Environment
       * you're running on NixOS, use nix tooling if you need extra software

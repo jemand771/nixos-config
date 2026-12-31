@@ -65,6 +65,7 @@ in
             ];
           };
           a = recordsOption;
+          aaaa = recordsOption;
           mx = recordsOption;
           txt = recordsOption;
         };
@@ -92,6 +93,62 @@ in
         "*.tiktok.com" = "88.198.57.211";
         "*.youtube" = "88.198.57.211";
         "*.youtube.com" = "88.198.57.211";
+      };
+    };
+    "jemand771.net" = {
+      # TODO a bunch of stuff here probably doesn't even exist anymore
+      a = {
+        "@" = "88.198.57.211";
+        "*.preview" = "168.119.77.19";
+        argo = "88.198.57.211";
+        cdn = "88.198.57.211";
+        clef = "88.99.66.165";
+        coder = "88.198.57.211";
+        domainmod = "88.198.57.211";
+        grafana = "88.198.57.211";
+        grindstone-stats = "88.198.57.211";
+        hexgol = "88.198.57.211";
+        incus = "46.225.196.58";
+        jenkins = "88.198.57.211";
+        longhorn = "88.198.57.211";
+        mail = "88.198.57.211";
+        minio = "88.198.57.211";
+        moxy1 = "168.119.77.19";
+        moxy2 = "88.198.57.211";
+        opnsense = "88.198.57.211";
+        opnsense-backup = "88.198.57.211";
+        paperless = "88.198.57.211";
+        patrowl = "88.198.57.211";
+        preview = "88.198.57.211";
+        previewc = "88.198.57.211";
+        prom = "88.198.57.211";
+        proxmox = "88.198.57.211";
+        quaver = "178.105.206.248";
+        smp = "88.198.57.211";
+        smp-staging = "88.198.57.211";
+        sso = "88.198.57.211";
+        status = "88.198.57.211";
+        treble = "88.99.147.182";
+        umami = "88.198.57.211";
+        warpgate = "88.198.57.211";
+        whoami = "88.198.57.211";
+      };
+      aaaa = {
+        clef = "2a01:4f8:10a:12d3::1";
+        quaver = "2a01:4f8:c015:e3e7::1";
+        treble = "2a01:4f8:10a:2bcd::1";
+      };
+      mx = {
+        "@" = "10 jemand771.net.";
+      };
+      txt = {
+        "@" = [
+          "v=spf1 mx a:jemand771.net -all"
+          "google-site-verification=L0yNI6h016JKucVjP0BEZKq0SopoQHwiMyQ4exSWgpU"
+        ];
+        _dmarc = "v=DMARC1; p=reject; adkim=s; aspf=s";
+        "dkim._domainkey" =
+          "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA7B9LtPkBu3sZAG+1QVVw3SZpAH47zOW+Epqqfh4Xck68c4hQnrFQAK9/XyLTMvWUftk+XIK+G1XE7cQLjj3ENmSeWljLVwuQVjADheDIfZ9JokntG/e/5IVOlQ7Wr4JqpiUY3nEPpNoobkXMsnQos+TjHYCfXL9TVTkfvDbYlMmGNF6plv+mtsVTQwwtvPs++svkp2rLGdbEyBVRIosur/XGLB3prVxRaPt1JCV4iQTdIjYUtSiZSm4as1hACoIvpaNSCWx9j9X3wQ9j8cFxLpJnIRpxHpTXBCOB3e0JL8CcU/FLFOig43Ps0+YbiqtNyTHO7zl9ELZYywjCmXRPpwIDAQAB";
       };
     };
     "malware.zip" = {
@@ -144,6 +201,7 @@ in
       [ soaLine ]
       ++ nsLines
       ++ recordLines "A" lib.id value.a
+      ++ recordLines "AAAA" lib.id value.aaaa
       ++ recordLines "MX" lib.id value.mx
       ++ recordLines "TXT" txtRdata value.txt
     )

@@ -75,9 +75,11 @@ in
           automatic-acl = true;
         };
         remote.cdns.address = "10.6.53.1";
+        acl.forward-updates.action = "update";
         zone = lib.mapAttrsToList (domain: value: {
           inherit domain;
           master = "cdns";
+          acl = [ "forward-updates" ];
         }) config.jemand771.dns-shared.zones;
       };
     };

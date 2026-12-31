@@ -20,8 +20,11 @@
         ];
         automatic-acl = true;
       };
-      acl.acme-ingress = {
-        key = "acme-ingress";
+      acl.acme = {
+        key = [
+          "acme-ingress"
+          "acme-k8s"
+        ];
         action = "update";
         update-type = "TXT";
         update-owner = "name";
@@ -44,7 +47,7 @@
           ) config.jemand771.dns-shared.zones;
         };
         notify = builtins.attrNames config.services.knot.settings.remote;
-        acl = [ "acme-ingress" ];
+        acl = [ "acme" ];
         zonefile-load = "difference-no-serial";
         journal-content = "all";
         zonefile-sync = -1;
@@ -65,6 +68,9 @@
         - id: acme-ingress
           algorithm: hmac-sha256
           secret: "$(< ${config.age.secrets.acme-tsig-ingress.path})"
+        - id: acme-k8s
+          algorithm: hmac-sha256
+          secret: "$(< ${config.age.secrets.acme-tsig-k8s.path})"
       EOF
       chown knot:knot /run/knot/tsig.conf
     '';

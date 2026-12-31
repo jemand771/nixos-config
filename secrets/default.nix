@@ -71,6 +71,7 @@ in
       cina
       cinb
     ];
+    acme-tsig-k8s.hosts = [ cdns ];
     cvpn-wireguard-key = {
       hosts = [ cvpn ];
       owner = "systemd-network";

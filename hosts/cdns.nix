@@ -43,7 +43,15 @@
         storage = pkgs.buildEnv {
           name = "knot-zones";
           paths = lib.mapAttrsToList (
-            domain: pkgs.writeTextDir "${domain}.zone"
+            domain: text:
+            pkgs.writeTextFile {
+              name = "${domain}.zone";
+              destination = "/${domain}.zone";
+              inherit text;
+              checkPhase = ''
+                ${lib.getExe' config.services.knot.package "kzonecheck"} -o ${domain} "$target"
+              '';
+            }
           ) config.jemand771.dns-shared.zonefiles;
         };
         notify = builtins.attrNames config.services.knot.settings.remote;

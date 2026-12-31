@@ -11,7 +11,7 @@ pkgs.writeShellApplication {
 
     [Peer]
     PublicKey = Q0nyJDSCKVtrYKK/HA/QHqSAwaJLuJGItjgKH//DdDY=
-    AllowedIPs = 10.6.0.0/16
+    AllowedIPs = 10.6.0.0/16, 10.251.6.0/24
     Endpoint = 46.225.196.59:51820
     PersistentKeepalive = 15
     EOF

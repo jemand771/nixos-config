@@ -43,7 +43,7 @@
       "wireguard-peer.Q0nyJDSCKVtrYKK/HA/QHqSAwaJLuJGItjgKH//DdDY=" = {
         # TODO dns
         endpoint = "46.225.196.59:51820";
-        allowed-ips = "10.6.0.0/16;";
+        allowed-ips = "10.6.0.0/16;192.168.0.0/24;10.7.0.0/16;";
         persistent-keepalive = 15;
       };
       ipv4 = {

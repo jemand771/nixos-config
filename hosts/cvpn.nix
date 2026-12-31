@@ -1,9 +1,14 @@
 {
   config,
+  lib,
   ...
 }:
 let
   mtu = (1342 - 60) / 16 * 16;
+  home = [
+    "192.168.0.0/24"
+    "10.7.0.0/16"
+  ];
 in
 {
   imports = [ ../modules/nixos/_incus-guest.nix ];
@@ -15,8 +20,10 @@ in
   networking.firewall = {
     allowedUDPPorts = [ 51820 ];
     filterForward = true;
+    # TODO is this safe?
     extraForwardRules = ''
       iifname "wg0" oifname "enp5s0" accept
+      iifname "wg0" oifname "wg0" ip saddr 10.251.6.0/24 ip daddr { ${lib.concatStringsSep ", " home} } accept
     '';
   };
   networking.nftables.tables.mss-clamp = {
@@ -46,11 +53,8 @@ in
     };
     wireguardPeers = [
       {
-        PublicKey = "9bc0XU1fMAHEfJjLZ78HO/eoeLui5axqByVpXIycDlU=";
-        AllowedIPs = [
-          "192.168.0.0/24"
-          "10.7.0.0/16"
-        ];
+        PublicKey = "/9w3n5Zh7bQ4pHL+J77h8UoBl4EsmlfUygWW0dgJ8TY=";
+        AllowedIPs = home;
       }
       {
         PublicKey = "hDKvcZW1Sz9f3Jq+WC3fnKbDpEC1MJHSSDDk6NYB8CY=";

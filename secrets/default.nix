@@ -76,5 +76,6 @@ in
       hosts = [ cvpn ];
       owner = "systemd-network";
     };
+    nixbook-wireguard-key.hosts = [ nixbook ];
   };
 }

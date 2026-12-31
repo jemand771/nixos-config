@@ -52,6 +52,10 @@ in
           "10.7.0.0/16"
         ];
       }
+      {
+        PublicKey = "hDKvcZW1Sz9f3Jq+WC3fnKbDpEC1MJHSSDDk6NYB8CY=";
+        AllowedIPs = [ "10.251.6.2/32" ];
+      }
     ];
   };
 

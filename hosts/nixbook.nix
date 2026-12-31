@@ -2,7 +2,7 @@
 # your system.  Help is available in the configuration.nix(5) man page
 # and in the NixOS manual (accessible by running ‘nixos-help’).
 
-{ pkgs, ... }:
+{ config, pkgs, ... }:
 
 {
   deployment.tags = [ "personal" ];
@@ -25,7 +25,34 @@
   networking.hostName = "nixbook"; # Define your hostname.
 
   # Enable networking
-  networking.networkmanager.enable = true;
+  networking.networkmanager = {
+    enable = true;
+    ensureProfiles.environmentFiles = [ config.age.secrets.nixbook-wireguard-key.path ];
+    ensureProfiles.profiles.cvpn = {
+      connection = {
+        id = "cvpn";
+        uuid = "479e7609-aa7b-4c1f-8600-5b7ec4f67a00";
+        type = "wireguard";
+        interface-name = "cvpn";
+        autoconnect = false;
+      };
+      wireguard = {
+        private-key = "$NIXBOOK_WIREGUARD_KEY";
+        mtu = 1280;
+      };
+      "wireguard-peer.Q0nyJDSCKVtrYKK/HA/QHqSAwaJLuJGItjgKH//DdDY=" = {
+        # TODO dns
+        endpoint = "46.225.196.59:51820";
+        allowed-ips = "10.6.0.0/16;";
+        persistent-keepalive = 15;
+      };
+      ipv4 = {
+        method = "manual";
+        address1 = "10.251.6.2/32";
+      };
+      ipv6.method = "disabled";
+    };
+  };
 
   # Enable the X11 windowing system.
   # You can disable this if you're only using the Wayland session.

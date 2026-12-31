@@ -3,6 +3,22 @@
   lib,
   ...
 }:
+let
+  recordsOption = lib.mkOption {
+    type = with lib.types; attrsOf (coercedTo str lib.singleton (listOf str));
+  };
+  txtRdata =
+    text:
+    let
+      chunks =
+        s:
+        if lib.stringLength s <= 255 then
+          [ s ]
+        else
+          [ (lib.substring 0 255 s) ] ++ chunks (lib.substring 255 (lib.stringLength s) s);
+    in
+    lib.concatMapStringsSep " " (chunk: "\"${lib.escape [ "\\" "\"" ] chunk}\"") (chunks text);
+in
 {
   options.jemand771.dns-shared.zonefiles = lib.mkOption {
     type = with lib.types; attrsOf str;
@@ -48,9 +64,9 @@
               "clef.jemand771.net."
             ];
           };
-          a = lib.mkOption {
-            type = with lib.types; attrsOf str;
-          };
+          a = recordsOption;
+          mx = recordsOption;
+          txt = recordsOption;
         };
       }
     );
@@ -83,6 +99,21 @@
         "@" = "88.198.57.211";
       };
     };
+    "no-bitch.es" = {
+      a = {
+        "@" = "88.198.57.211";
+        api = "88.198.57.211";
+      };
+      mx = {
+        "@" = "10 jemand771.net.";
+      };
+      txt = {
+        "@" = "v=spf1 mx a:jemand771.net ~all";
+        _dmarc = "v=DMARC1; p=reject; adkim=s; aspf=s";
+        "dkim._domainkey" =
+          "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAyRDD4Kqlfsv7Yum0qJW0Sy+mGi2hXk2V2p0fyiIj9qcqRk5JRcFcauu6B+mAeFda4LIoGcYnzlC0LUHCoqvKEuhzOSOovi/LLw+13go71pIPBRKNZLp71kHwL9xc9ANESknuiYzLYxnvw6NYtVWEdexYKHmZI99ksH0ztM6j/hPzTx5HIroYVj2ROO2NZbZ0UQzv032mrYteG2FnpMQrz5RDjrCOJFLqWnT3V4/Bt7w/YrGQ32ZZwbwo2K+I1DbO9sp1ENP4U0Q4Ij61aVZTl4vI4WaccS3Xirz+yVtXj+Ahq7NibSRJ4WcrqvcY5CIobq84YyLrjN5+PXRFPSm8XQIDAQAB";
+      };
+    };
   };
   config.jemand771.dns-shared.zonefiles = builtins.mapAttrs (
     name: value:
@@ -105,8 +136,16 @@
           ]
         );
       nsLines = builtins.map (ns: "@ NS ${ns}") value.ns;
-      aLines = lib.mapAttrsToList (name: value: "${name} A ${value}") value.a;
+      recordLines =
+        type: render: records:
+        lib.concatLists (lib.mapAttrsToList (name: map (rdata: "${name} ${type} ${render rdata}")) records);
     in
-    lib.concatLines ([ soaLine ] ++ nsLines ++ aLines)
+    lib.concatLines (
+      [ soaLine ]
+      ++ nsLines
+      ++ recordLines "A" lib.id value.a
+      ++ recordLines "MX" lib.id value.mx
+      ++ recordLines "TXT" txtRdata value.txt
+    )
   ) config.jemand771.dns-shared.zones;
 }

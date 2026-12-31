@@ -221,6 +221,15 @@ in
                 "restricted.networks.uplinks" = "cloudlab-ext";
               };
               infra = { };
+              vpn = {
+                config = {
+                  # ipv4.routes is considered dangerous
+                  # TODO would be nice if this could be more granular (upstream)
+                  "restricted" = "false";
+                  "limits.instances" = "1";
+                };
+                defaultNicConfig."security.acls" = "vpn";
+              };
               ingress = {
                 config."restricted.networks.access" = "default,public";
                 defaultNicConfig."security.acls" = "ingress";

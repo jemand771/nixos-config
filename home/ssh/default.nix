@@ -5,6 +5,7 @@
     ./cloudlab.nix
     ./homelab.nix
     ./intenta.nix
+    ./personal.nix
   ];
   options.jemand771.ssh.enable = lib.mkEnableOption "ssh";
   config.programs.ssh = lib.mkIf config.jemand771.ssh.enable {

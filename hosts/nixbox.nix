@@ -136,6 +136,7 @@
           cloudlab.enable = true;
           d39s.enable = true;
           homelab.enable = true;
+          personal.enable = true;
         };
       };
       jemand771.ai.enable = true;

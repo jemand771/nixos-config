@@ -24,6 +24,7 @@ in
     extraForwardRules = ''
       iifname "wg0" oifname "enp5s0" accept
       iifname "wg0" oifname "wg0" ip saddr 10.251.6.0/24 ip daddr { ${lib.concatStringsSep ", " home} } accept
+      iifname "wg0" oifname "wg0" ip saddr 10.7.7.1 ip daddr 10.251.6.0/24 accept
     '';
   };
   networking.nftables.tables.mss-clamp = {

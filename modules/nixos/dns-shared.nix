@@ -173,7 +173,7 @@ in
     };
   };
   config.jemand771.dns-shared.zonefiles = builtins.mapAttrs (
-    name: value:
+    _: value:
     let
       soaLine =
         with value.soa;

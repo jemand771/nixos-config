@@ -60,10 +60,10 @@
         journal-content = "all";
         zonefile-sync = -1;
       };
-      zone = lib.mapAttrsToList (domain: value: {
+      zone = map (domain: {
         inherit domain;
         file = "${domain}.zone";
-      }) config.jemand771.dns-shared.zones;
+      }) (lib.attrNames config.jemand771.dns-shared.zones);
     };
     keyFiles = [ "/run/knot/tsig.conf" ];
   };

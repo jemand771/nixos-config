@@ -44,7 +44,7 @@
           name = "knot-zones";
           paths = lib.mapAttrsToList (
             domain: pkgs.writeTextDir "${domain}.zone"
-          ) config.jemand771.dns-shared.zones;
+          ) config.jemand771.dns-shared.zonefiles;
         };
         notify = builtins.attrNames config.services.knot.settings.remote;
         acl = [ "acme" ];

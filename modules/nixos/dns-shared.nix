@@ -65,6 +65,19 @@
       };
     };
     "771.red" = { };
+    "embed.works" = {
+      a = {
+        "@" = "88.198.57.211";
+        "*" = "88.198.57.211";
+        "*.com" = "88.198.57.211";
+        "*.reddit" = "88.198.57.211";
+        "*.reddit.com" = "88.198.57.211";
+        "*.tiktok" = "88.198.57.211";
+        "*.tiktok.com" = "88.198.57.211";
+        "*.youtube" = "88.198.57.211";
+        "*.youtube.com" = "88.198.57.211";
+      };
+    };
   };
   config.jemand771.dns-shared.zonefiles = builtins.mapAttrs (
     name: value:

@@ -64,6 +64,7 @@
         ingresstest = "46.225.196.58";
       };
     };
+    "771.red" = { };
   };
   config.jemand771.dns-shared.zonefiles = builtins.mapAttrs (
     name: value:

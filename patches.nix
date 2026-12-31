@@ -16,6 +16,7 @@ let
         hash = "sha256-/huCC+rIOPmzxXC5VWyIElTmhuBxWpVWrxR7ct2KowQ=";
       }) # jenkins plugins
       (npr 582805 "sha256-w2UW/OfLuDfg9pApVpfp9HE8elNbS0M3YiOrjXpfb8c=") # keepalived
+      (npr 609134 "sha256-9LLOozEBn80gXuT1Y2W51CsuqZKi3iPLc7YpXWbBHio=") # fastmcp
     ];
   };
 in
